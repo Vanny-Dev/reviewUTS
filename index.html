@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Interactive Quiz — The Physical & Material Self (50 Qs)</title>
+  <style>
+    :root{--bg:#0f1724;--card:#0b1220;--accent:#6ee7b7;--muted:#94a3b8;--white:#e6eef6}
+    html,body{height:100%;margin:0;font-family:Inter,Segoe UI,Roboto,system-ui,-apple-system,Arial;background:linear-gradient(180deg,#071428 0%,#0b1b2a 100%);color:var(--white)}
+    .container{max-width:980px;margin:28px auto;padding:20px}
+    .card{background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));border-radius:14px;padding:18px;box-shadow:0 6px 18px rgba(2,6,23,0.6);}
+    h1{margin:0 0 6px;font-size:20px}
+    p.lead{margin:0;color:var(--muted)}
+    .controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+    button{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:8px 12px;border-radius:8px;color:var(--white);cursor:pointer}
+    button.primary{background:var(--accent);color:#04201a;border:none}
+    .questions{margin-top:18px}
+    .q{border-radius:10px;padding:12px;margin-bottom:12px;background:rgba(255,255,255,0.01)}
+    .q h3{font-size:15px;margin:0 0 8px}
+    .options{display:grid;gap:8px}
+    label.option{display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);cursor:pointer}
+    input[type="radio"]{accent-color:var(--accent)}
+    .result{margin-top:14px;padding:12px;border-radius:8px;background:linear-gradient(90deg,rgba(110,231,183,0.08),rgba(79,70,229,0.04));color:var(--white)}
+    .correct{border-color:rgba(34,197,94,0.15);background:rgba(34,197,94,0.03)}
+    .incorrect{border-color:rgba(239,68,68,0.12);background:rgba(239,68,68,0.02)}
+    .small{font-size:13px;color:var(--muted)}
+    .score{font-weight:700;font-size:18px}
+    footer{margin-top:18px;text-align:center;color:var(--muted);font-size:13px}
+    @media (max-width:640px){.container{padding:12px}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>Interactive Quiz — The Physical & Material Self (50 Questions)</h1>
+      <p class="lead">Answer all 50 multiple-choice questions, then press <strong>Submit</strong> to see your score and review correct answers.</p>
+
+      <div class="controls">
+        <button id="submitBtn" class="primary">Submit Answers</button>
+        <button id="resetBtn">Reset</button>
+        <button id="showAnswersBtn">Show Correct Answers</button>
+        <button id="downloadBtn">Download HTML</button>
+        <div style="margin-left:auto" class="small">Progress: <span id="progress">0/50</span></div>
+      </div>
+
+      <div id="messages" class="small" style="margin-top:10px;color:var(--muted)"></div>
+
+      <div id="questions" class="questions"></div>
+
+      <div id="resultArea" style="display:none" class="result">
+        <div class="score">Score: <span id="score">0</span>/50</div>
+        <div class="small" id="gradeText"></div>
+      </div>
+
+      <footer>Open this file locally in your browser or upload to any web server. Works offline.</footer>
+    </div>
+  </div>
+
+<script>
+// Questions data (50 items)
+const quiz = [
+  {q:"What does the term “physical self” primarily refer to?",choices:["The body and its functions","The possessions one owns","The family and friends one values","The emotional aspect of self"],answer:0},
+  {q:"Who developed the four humors theory in ancient Greece?",choices:["Jean Haner","Hippocrates","William James","William Sheldon"],answer:1},
+  {q:"According to William Sheldon, a mesomorphic body type is:",choices:["Soft and plump","Muscular and energetic","Thin and quiet","Round and cheerful"],answer:1},
+  {q:"What is the theory of physiognomy about?",choices:["Determining personality from dreams","Relating facial features to personality","Linking blood type to emotions","Using language to describe Tao"],answer:1},
+  {q:"According to Jean Haner, people with oval faces are:",choices:["Creative and artistic","Hospitable and tactful","Aggressive and bossy","Detail-oriented"],answer:1},
+  {q:"What are the two main factors affecting physical development?",choices:["Personality and behavior","Heredity and environment","Age and occupation","Gender and religion"],answer:1},
+  {q:"Which life stage begins with rapid reproductive system development?",choices:["Early childhood","Puberty","Babyhood","Middle adulthood"],answer:1},
+  {q:"What is body image?",choices:["A person’s possessions","How individuals perceive and feel about their body","The way others perceive someone’s family","How strong a person is physically"],answer:1},
+  {q:"Which eating disorder involves refusing to eat for fear of gaining weight?",choices:["Bulimia nervosa","Anorexia nervosa","Obesity","Depression"],answer:1},
+  {q:"Which term refers to changes made to the body like tattoos or piercings?",choices:["Body modification","Embodiment","Cosmetic neutrality","Physical transformation"],answer:0},
+  {q:"What does body schema refer to?",choices:["A person’s plan to lose weight","The internal representation of the body’s position","The emotional response to beauty","Cultural views of attractiveness"],answer:1},
+  {q:"Who suggested that beauty standards change over time due to cultural values?",choices:["Demello (2014)","Feldman (2010)","Jean Haner","William James"],answer:0},
+  {q:"What does embodiment suggest about the mind and body?",choices:["They are separate entities","The body and mind are deeply connected","The body controls the soul","The mind controls the body only"],answer:1},
+  {q:"The sanguine type in Hippocrates’ theory tends to be:",choices:["Depressed and pessimistic","Sluggish and slow","Impulsive and cheerful","Temperamental and angry"],answer:2},
+  {q:"What does self-esteem relate to in the physical self?",choices:["Economic power","Social behavior","Overall evaluation of one’s worth","Academic achievement"],answer:2},
+
+  {q:"Who said “I am what I have”?",choices:["Jean-Paul Sartre","William James","Helga Dittman","Erving Goffman"],answer:1},
+  {q:"What does the material self include?",choices:["Body, clothes, family, and possessions","Only physical beauty","Career and education","Money and luxury items"],answer:0},
+  {q:"According to Jean-Paul Sartre, one way of connecting with objects is:",choices:["Destroying them","Ignoring them","Creating or buying them","Giving them away"],answer:2},
+  {q:"What is materialism inversely related to?",choices:["Age","Self-esteem","Religion","Creativity"],answer:1},
+  {q:"What is the main challenge in using credit cards, according to the text?",choices:["It promotes saving","It encourages overspending","It prevents debt","It limits shopping"],answer:1},
+  {q:"Which of the following is NOT part of the material self?",choices:["Body","Mind","Clothes","Home"],answer:1},
+  {q:"What are the three types of consumers mentioned?",choices:["Frugal, generous, wasteful","Impulsive, reasonable, indifferent","Loyal, disloyal, neutral","Happy, sad, emotional"],answer:1},
+  {q:"What is the difference between needs and wants?",choices:["Needs are luxuries; wants are survival","Needs are essential; wants are optional","Wants are required; needs are desires","Both are equally important"],answer:1},
+  {q:"What psychological function does Helga Dittman say material possessions serve?",choices:["To boost memory","To define identity","To measure intelligence","To attract wealth"],answer:1},
+  {q:"What does Goffman say about possessions in prison?",choices:["They are irrelevant","Their loss weakens identity","They increase crime","They create independence"],answer:1},
+  {q:"What is symbolic self-completion theory about?",choices:["People use material symbols to complete their identity","People reject material things for happiness","Identity is based on one’s job","Self-completion means isolation"],answer:0},
+  {q:"Which of the following is a symbolic possession?",choices:["Money","Status symbol","Cellphone","Vehicle"],answer:1},
+  {q:"What happens when a person loses a valued possession, according to William James?",choices:["No effect","Joy","A lessening of self","Greater independence"],answer:2},
+  {q:"What do material possessions help express?",choices:["Power, individuality, and self-control","Laziness","Dependence on others","Spiritual detachment"],answer:0},
+  {q:"What is the conclusion about material self?",choices:["It defines only outer beauty","It can enhance identity but excessive materialism is harmful","It replaces emotional health","It has no impact on self"],answer:1},
+
+  {q:"How many aspects of self are discussed in “The Different Aspects of Self\"?",choices:["Four","Six","Eight","Ten"],answer:1},
+  {q:"Which is NOT one of the six aspects of self?",choices:["Physical","Spiritual","Technological","Political"],answer:2},
+  {q:"What does the spiritual self focus on?",choices:["Physical beauty","Material wealth","Individual spirituality and understanding","Career achievements"],answer:2},
+  {q:"The digital self is influenced most by:",choices:["Government","Social media and online interaction","Traditional art","School environment"],answer:1},
+  {q:"In Confucianism, how is the self defined?",choices:["As an independent being","As relational and socially connected","As an illusion","As an immortal soul"],answer:1},
+  {q:"In Taoism, the ideal self is achieved by:",choices:["Accumulating wealth","Selflessness and harmony","Social comparison","Power and control"],answer:1},
+  {q:"What does the term “Tao” mean?",choices:["Way or path of nature","Power or control","Knowledge of the soul","Meditation"],answer:0},
+  {q:"According to Buddhism, what is the “no-self” doctrine?",choices:["The soul is eternal","The self is an illusion","The self is godly","The self reincarnates endlessly"],answer:1},
+  {q:"What is Nirvana in Buddhism?",choices:["A temporary state","A state of selflessness and peace","A material goal","A physical transformation"],answer:1},
+  {q:"Which religion believes in Atman or the “true self\"?",choices:["Taoism","Buddhism","Hinduism","Confucianism"],answer:2},
+  {q:"In Hinduism, the Self-as-Witness represents:",choices:["Changing personality","The unchanging true self","The physical body","The emotional state"],answer:1},
+  {q:"Which theory links brain areas like the medial prefrontal cortex to the self?",choices:["Physiognomy","Neuroscientific research","Material self theory","Symbolic self theory"],answer:1},
+  {q:"What is the goal of studying the different aspects of the self?",choices:["To isolate oneself","To integrate all aspects for self-understanding","To avoid relationships","To gain wealth"],answer:1},
+  {q:"What is the focus of the sexual self?",choices:["Reproductive system and intimacy","Financial independence","Physical exercise","Religious devotion"],answer:0},
+  {q:"What does the political self concern?",choices:["Voting behavior only","Values and community influence on identity","Wealth and power","Academic achievement"],answer:1},
+  {q:"The material aspect of self encourages students to:",choices:["Ignore possessions","Become wise consumers","Value only luxury","Disregard family"],answer:1},
+  {q:"What is the primary goal of understanding the physical self?",choices:["To compare beauty","To appreciate and care for one’s body","To compete with others","To gain social approval"],answer:1},
+  {q:"According to Eastern philosophy, what is the common theme among all schools?",choices:["Emphasis on self-centeredness","Rejection of materialism and ego","Pursuit of wealth","Political harmony"],answer:1},
+  {q:"What is the ideal self in Taoism described as?",choices:["The perfect man has no self","The perfect man has wealth","The perfect man has beauty","The perfect man has knowledge"],answer:0},
+  {q:"What is the key lesson across all aspects of self?",choices:["True identity develops through balance and self-awareness","Physical appearance defines identity","Possessions equal success","Identity never changes"],answer:0}
+];
+
+// Render questions
+const container = document.getElementById('questions');
+quiz.forEach((item,i)=>{
+  const qDiv = document.createElement('div'); qDiv.className='q'; qDiv.id=`q${i}`;
+  const h = document.createElement('h3'); h.textContent=`${i+1}. ${item.q}`;
+  qDiv.appendChild(h);
+  const optDiv = document.createElement('div'); optDiv.className='options';
+  item.choices.forEach((ch,j)=>{
+    const id = `q${i}_opt${j}`;
+    const label = document.createElement('label'); label.className='option'; label.htmlFor=id;
+    const radio = document.createElement('input'); radio.type='radio'; radio.name=`q${i}`; radio.id=id; radio.value=j;
+    const span = document.createElement('span'); span.textContent=String.fromCharCode(65+j)+'. ' + ch;
+    label.appendChild(radio); label.appendChild(span);
+    optDiv.appendChild(label);
+  });
+  qDiv.appendChild(optDiv);
+  container.appendChild(qDiv);
+});
+
+// Progress tracker
+const progressEl = document.getElementById('progress');
+function updateProgress(){
+  let answered=0;
+  quiz.forEach((_,i)=>{ if(document.querySelector(`input[name='q${i}']:checked`)) answered++; });
+  progressEl.textContent = `${answered}/${quiz.length}`;
+}
+container.addEventListener('change', updateProgress);
+
+// Submit logic
+const submitBtn = document.getElementById('submitBtn');
+const resetBtn = document.getElementById('resetBtn');
+const showAnswersBtn = document.getElementById('showAnswersBtn');
+const downloadBtn = document.getElementById('downloadBtn');
+const messages = document.getElementById('messages');
+
+submitBtn.addEventListener('click', ()=>{
+  let score=0;
+  const missed=[];
+  quiz.forEach((item,i)=>{
+    const selected = document.querySelector(`input[name='q${i}']:checked`);
+    const qEl = document.getElementById(`q${i}`);
+    qEl.classList.remove('correct','incorrect');
+    // clear previous small hint
+    const old = qEl.querySelector('.hint'); if(old) old.remove();
+    if(selected){
+      const val = Number(selected.value);
+      if(val===item.answer){ score++; qEl.classList.add('correct'); }
+      else { qEl.classList.add('incorrect'); missed.push(i+1);
+        const hint = document.createElement('div'); hint.className='small hint'; hint.style.marginTop='8px'; hint.textContent = `Correct answer: ${String.fromCharCode(65+item.answer)}.`; qEl.appendChild(hint);
+      }
+    } else {
+      missed.push(i+1);
+      const hint = document.createElement('div'); hint.className='small hint'; hint.style.marginTop='8px'; hint.textContent = `Correct answer: ${String.fromCharCode(65+item.answer)}.`; qEl.appendChild(hint);
+      qEl.classList.add('incorrect');
+    }
+  });
+  document.getElementById('score').textContent = score;
+  const resultArea = document.getElementById('resultArea'); resultArea.style.display='block';
+  const gradeText = document.getElementById('gradeText');
+  let percent = Math.round((score/quiz.length)*100);
+  let gradeMsg = '';
+  if(percent>=90) gradeMsg='Excellent work!';
+  else if(percent>=75) gradeMsg='Great job!';
+  else if(percent>=50) gradeMsg='Good effort, review the missed items.';
+  else gradeMsg='Keep studying — try again.';
+  gradeText.textContent = `You scored ${percent}% — ${gradeMsg}`;
+  messages.textContent = missed.length? `You missed ${missed.length} question(s): ${missed.join(', ')}.` : 'Perfect score — well done!';
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+
+resetBtn.addEventListener('click', ()=>{
+  if(!confirm('Reset all answers?')) return;
+  document.querySelectorAll('input[type="radio"]').forEach(r=>r.checked=false);
+  document.querySelectorAll('.q').forEach(q=>{ q.classList.remove('correct','incorrect'); const old=q.querySelector('.hint'); if(old) old.remove(); });
+  document.getElementById('resultArea').style.display='none';
+  messages.textContent=''; updateProgress();
+});
+
+showAnswersBtn.addEventListener('click', ()=>{
+  quiz.forEach((item,i)=>{
+    const qEl = document.getElementById(`q${i}`);
+    // remove existing hint then add
+    const old = qEl.querySelector('.hint'); if(old) old.remove();
+    const hint = document.createElement('div'); hint.className='small hint'; hint.style.marginTop='8px'; hint.textContent = `Correct answer: ${String.fromCharCode(65+item.answer)}.`; qEl.appendChild(hint);
+  });
+  messages.textContent = 'Correct answers are shown below each question.';
+});
+
+// Download current page HTML
+downloadBtn.addEventListener('click', ()=>{
+  const blob = new Blob([document.documentElement.outerHTML],{type:'text/html'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'material_self_quiz.html'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+});
+
+// keyboard submit: Ctrl+Enter
+window.addEventListener('keydown', e=>{ if((e.ctrlKey||e.metaKey) && e.key==='Enter') submitBtn.click(); });
+
+// initialize progress
+updateProgress();
+</script>
+</body>
+</html>
